@@ -292,81 +292,81 @@ void perform_kmedians_clustering(uint32_t *data, uint32_t count,
 //}
 
 // old kmeans algorithm
-void perform_kmeans_clustering(uint32_t* data, uint32_t count) {
-    // Default fallbacks (adjust based on your expected range)
-    uint32_t default_cluster1 = 1000;
-    uint32_t default_cluster2 = 2000;
-
-    // Step 1: Find min, max, and midpoint of the dataset
-    uint32_t min_val = UINT32_MAX;
-    uint32_t max_val = 0;
-    uint32_t sum = 0;
-
-    for (uint32_t i = 0; i < count; i++) {
-        if (data[i] < min_val) min_val = data[i];
-        if (data[i] > max_val) max_val = data[i];
-        sum += data[i];
-    }
-
-    // Step 2: Initialize clusters
-    // If the dataset is too small or clustered, use defaults
-    if (count < 20 || (max_val - min_val) < 10) {
-        cluster1_center = default_cluster1;
-        cluster2_center = default_cluster2;
-    }
-    else {
-        // Initialize clusters at min + 25% range and max - 25% range
-//        uint32_t range = max_val - min_val;
-        cluster1_center = min_val; //+ (range / 4);  // 25% from min
-        cluster2_center = max_val; //- (range / 4);  // 25% from max
-    }
-
-    // Step 3: Run k-means iterations (same as before)
-    uint8_t changed;
-    uint32_t new_cluster1, new_cluster2;
-
-    for (uint8_t iter = 0; iter < 20; iter++) {
-        cluster1_sum = 0;
-        cluster2_sum = 0;
-        cluster1_count = 0;
-        cluster2_count = 0;
-
-        // Assign points to nearest cluster
-        for (uint32_t i = 0; i < count; i++) {
-            uint32_t diff1 = abs(data[i] - cluster1_center);
-            uint32_t diff2 = abs(data[i] - cluster2_center);
-
-            if (diff1 < diff2) {
-                cluster1_sum += data[i];
-                cluster1_count++;
-            } else {
-                cluster2_sum += data[i];
-                cluster2_count++;
-            }
-        }
-
-        // Update centers
-        new_cluster1 = (cluster1_count > 0) ? (cluster1_sum / cluster1_count) : cluster1_center;
-        new_cluster2 = (cluster2_count > 0) ? (cluster2_sum / cluster2_count) : cluster2_center;
-
-        // Check for convergence
-        changed = (new_cluster1 != cluster1_center) || (new_cluster2 != cluster2_center);
-        cluster1_center = new_cluster1;
-        cluster2_center = new_cluster2;
-
-        if (!changed) break;
-    }
-
-    // Step 4: Post-processing
-    // Ensure clusters are sufficiently separated (adjust threshold as needed)
-    uint32_t separation_threshold = 50;  // Minimum separation in ticks
-
-    if (abs(cluster1_center - cluster2_center) < separation_threshold) {
-        // If clusters are too close, fall back to min/max
-        cluster1_center = min_val;
-        cluster2_center = max_val;
-    }
-}
+//void perform_kmeans_clustering(uint32_t* data, uint32_t count) {
+//    // Default fallbacks (adjust based on your expected range)
+//    uint32_t default_cluster1 = 1000;
+//    uint32_t default_cluster2 = 2000;
+//
+//    // Step 1: Find min, max, and midpoint of the dataset
+//    uint32_t min_val = UINT32_MAX;
+//    uint32_t max_val = 0;
+//    uint32_t sum = 0;
+//
+//    for (uint32_t i = 0; i < count; i++) {
+//        if (data[i] < min_val) min_val = data[i];
+//        if (data[i] > max_val) max_val = data[i];
+//        sum += data[i];
+//    }
+//
+//    // Step 2: Initialize clusters
+//    // If the dataset is too small or clustered, use defaults
+//    if (count < 20 || (max_val - min_val) < 10) {
+//        cluster1_center = default_cluster1;
+//        cluster2_center = default_cluster2;
+//    }
+//    else {
+//        // Initialize clusters at min + 25% range and max - 25% range
+////        uint32_t range = max_val - min_val;
+//        cluster1_center = min_val; //+ (range / 4);  // 25% from min
+//        cluster2_center = max_val; //- (range / 4);  // 25% from max
+//    }
+//
+//    // Step 3: Run k-means iterations (same as before)
+//    uint8_t changed;
+//    uint32_t new_cluster1, new_cluster2;
+//
+//    for (uint8_t iter = 0; iter < 20; iter++) {
+//        cluster1_sum = 0;
+//        cluster2_sum = 0;
+//        cluster1_count = 0;
+//        cluster2_count = 0;
+//
+//        // Assign points to nearest cluster
+//        for (uint32_t i = 0; i < count; i++) {
+//            uint32_t diff1 = abs(data[i] - cluster1_center);
+//            uint32_t diff2 = abs(data[i] - cluster2_center);
+//
+//            if (diff1 < diff2) {
+//                cluster1_sum += data[i];
+//                cluster1_count++;
+//            } else {
+//                cluster2_sum += data[i];
+//                cluster2_count++;
+//            }
+//        }
+//
+//        // Update centers
+//        new_cluster1 = (cluster1_count > 0) ? (cluster1_sum / cluster1_count) : cluster1_center;
+//        new_cluster2 = (cluster2_count > 0) ? (cluster2_sum / cluster2_count) : cluster2_center;
+//
+//        // Check for convergence
+//        changed = (new_cluster1 != cluster1_center) || (new_cluster2 != cluster2_center);
+//        cluster1_center = new_cluster1;
+//        cluster2_center = new_cluster2;
+//
+//        if (!changed) break;
+//    }
+//
+//    // Step 4: Post-processing
+//    // Ensure clusters are sufficiently separated (adjust threshold as needed)
+//    uint32_t separation_threshold = 50;  // Minimum separation in ticks
+//
+//    if (abs(cluster1_center - cluster2_center) < separation_threshold) {
+//        // If clusters are too close, fall back to min/max
+//        cluster1_center = min_val;
+//        cluster2_center = max_val;
+//    }
+//}
 /* USER CODE END PFP */
 
 /* Private user code ---------------------------------------------------------*/
@@ -432,7 +432,7 @@ int main(void)
           //reset the timer
           __HAL_TIM_SET_COUNTER(&htim2, 0);
           //start capture
-          IOUPDATE_HIGH();
+          IOUPDATE_HIGH();		// oscilloscope: to indicate start of capture
           HAL_TIM_IC_Start_DMA(&htim2, TIM_CHANNEL_1, (uint32_t*)tim2_ic_buffer, MAX_TIMESTAMPS);
       }
       else if (gate_state == GPIO_PIN_RESET && gating_active) {
@@ -440,19 +440,19 @@ int main(void)
           HAL_GPIO_WritePin(GPIOB, LED_GREEN_Pin, GPIO_PIN_RESET);
 
           HAL_TIM_IC_Stop_DMA(&htim2, TIM_CHANNEL_1);
-          IOUPDATE_LOW();
+          IOUPDATE_LOW();		// oscilloscope: to indicate end of capture
 
           captured_count = MAX_TIMESTAMPS - __HAL_DMA_GET_COUNTER(htim2.hdma[TIM_DMA_ID_CC1]);
-//
-//          kmedians_result_t r;
-//          perform_kmedians_clustering(tim2_ic_buffer, captured_count, &r);
 
-          // old: kmeans
-          perform_kmeans_clustering(tim2_ic_buffer, captured_count);
-          gate1_cluster1_center = cluster1_center;
-          gate1_cluster2_center = cluster2_center;
+          kmedians_result_t r;
+          perform_kmedians_clustering(tim2_ic_buffer, captured_count, &r);
 
-          IOUpdate();
+//          // old: kmeans
+//          perform_kmeans_clustering(tim2_ic_buffer, captured_count);
+//          gate1_cluster1_center = cluster1_center;
+//          gate1_cluster2_center = cluster2_center;
+
+          IOUpdate();		// oscilloscope: to indicate processing time
 
           // Send the number of timestamps (4 bytes)
           transmission_in_progress = 1;
@@ -461,22 +461,22 @@ int main(void)
               __NOP();
           }
 
-//          // Send cluster data - now includes validity flag
-//          // Format: center1 (4), center2 (4), separation (4), valid_flag (1)
-//          uint8_t cluster_data[13];  // 3 uint32_t (12 bytes) + 1 uint8_t (1 byte)
-//          uint8_t valid_flag = r.valid;  // 0 or 1
-//
-//          // Pack the data
-//          memcpy(cluster_data, &r.center1, 4);
-//          memcpy(cluster_data + 4, &r.center2, 4);
-//          memcpy(cluster_data + 8, &r.separation, 4);
-//          cluster_data[12] = valid_flag;
-//
-//          transmission_in_progress = 1;
-//          HAL_UART_Transmit_DMA(&huart3, cluster_data, 13);  // 13 bytes total
-//          while (transmission_in_progress) {
-//              __NOP();
-//          }
+          // Send cluster data - now includes validity flag
+          // Format: center1 (4), center2 (4), separation (4), valid_flag (1)
+          uint8_t cluster_data[13];  // 3 uint32_t (12 bytes) + 1 uint8_t (1 byte)
+          uint8_t valid_flag = r.valid;  // 0 or 1
+
+          // Pack the data
+          memcpy(cluster_data, &r.center1, 4);
+          memcpy(cluster_data + 4, &r.center2, 4);
+          memcpy(cluster_data + 8, &r.separation, 4);
+          cluster_data[12] = valid_flag;
+
+          transmission_in_progress = 1;
+          HAL_UART_Transmit_DMA(&huart3, cluster_data, 13);  // 13 bytes total
+          while (transmission_in_progress) {
+              __NOP();
+          }
 
 //          // Send cluster centers (8 bytes), kmedians no MAD and old clustering
 //          uint8_t cluster_data[8];
@@ -488,15 +488,15 @@ int main(void)
 //				__NOP();
 //			}
 
-          // Send cluster centers (8 bytes), kmeans
-          uint8_t cluster_data[8];
-          memcpy(cluster_data, &gate1_cluster1_center, 4);
-          memcpy(cluster_data + 4, &gate1_cluster2_center, 4);
-          transmission_in_progress = 1;
-          HAL_UART_Transmit_DMA(&huart3, cluster_data, 8);
-			while (transmission_in_progress) {
-				__NOP();
-			}
+//          // Send cluster centers (8 bytes), kmeans
+//          uint8_t cluster_data[8];
+//          memcpy(cluster_data, &gate1_cluster1_center, 4);
+//          memcpy(cluster_data + 4, &gate1_cluster2_center, 4);
+//          transmission_in_progress = 1;
+//          HAL_UART_Transmit_DMA(&huart3, cluster_data, 8);
+//			while (transmission_in_progress) {
+//				__NOP();
+//			}
 
           // Send timestamp data
           transmission_in_progress = 1;
@@ -513,7 +513,7 @@ int main(void)
               __NOP();
           }
 
-          IOUpdate();
+          IOUpdate();		// oscilloscope: to indicate transmission time
 
           data_ready_to_clear = 1;
           memset(tim2_ic_buffer, 0, sizeof(tim2_ic_buffer));
